@@ -1,0 +1,11 @@
+# Terminal 1 - Signaling Server
+cd Server
+npm run dev
+
+# Terminal 2 - Chat Server  
+cd Server
+node chat-server.js
+
+# Terminal 3 - Client
+cd client
+npm run dev

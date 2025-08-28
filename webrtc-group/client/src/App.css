@@ -274,3 +274,262 @@ button:hover {
     height: 45px;
   }
 }
+
+/* Group Chat Specific Styles */
+.chat-room-container {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+}
+
+.chat-room-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background: #667eea;
+  color: white;
+}
+
+.chat-room-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.back-btn, .video-chat-btn {
+  padding: 10px 15px;
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.back-btn:hover, .video-chat-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.read-only-input {
+  background-color: #f7fafc;
+  cursor: not-allowed;
+}
+
+.chat-actions {
+  margin-top: 20px;
+}
+
+.switch-mode-btn {
+  padding: 12px 20px;
+  background: #48bb78;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.switch-mode-btn:hover {
+  background: #38a169;
+}
+
+/* Group Chat Component Styles */
+.group-chat-container {
+  display: flex;
+  flex-direction: column;
+  height: 600px;
+  background: #fff;
+}
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background: #667eea;
+  color: white;
+}
+
+.chat-title {
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-title h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.connection-status {
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.connection-status.connected {
+  color: #68d391;
+}
+
+.connection-status.disconnected {
+  color: #fc8181;
+}
+
+.chat-users {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.users-count {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.close-chat-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.close-chat-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  background: #f7fafc;
+}
+
+.no-messages {
+  text-align: center;
+  color: #718096;
+  margin-top: 50%;
+}
+
+.message {
+  margin-bottom: 15px;
+  padding: 10px;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.own-message {
+  background: #ebf8ff;
+  border-left: 3px solid #667eea;
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+
+.message-username {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.message-time {
+  font-size: 12px;
+  color: #718096;
+}
+
+.message-content {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.chat-input-form {
+  display: flex;
+  padding: 15px;
+  border-top: 1px solid #e2e8f0;
+  background: white;
+}
+
+.chat-input-form input {
+  flex: 1;
+  padding: 10px 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  outline: none;
+  font-size: 14px;
+}
+
+.chat-input-form input:focus {
+  border-color: #667eea;
+}
+
+.chat-input-form button {
+  margin-left: 10px;
+  padding: 10px 15px;
+  background: #667eea;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.chat-input-form button:disabled {
+  background: #cbd5e0;
+  cursor: not-allowed;
+}
+
+.app-nav {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 1rem 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.nav-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.app-nav h1 {
+  color: white;
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.nav-links {
+  display: flex;
+  gap: 20px;
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  transition: background-color 0.3s;
+  font-weight: 600;
+}
+
+.nav-links a:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.nav-links a.active {
+  background-color: rgba(255, 255, 255, 0.3);
+}
