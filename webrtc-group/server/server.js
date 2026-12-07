@@ -143,7 +143,7 @@ function createSignalingServer({
       peer.authorization = authorizeMeeting(peer.roomID, peer.socket.data)
         .then((result) => {
           if (current(peer) && ['FORBIDDEN', 'UNAUTHORIZED'].includes(result.code)) {
-            leave(peer.socket);
+            peer.socket.disconnect(true);
           }
           return result;
         })

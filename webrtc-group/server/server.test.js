@@ -233,7 +233,7 @@ test('idle sweeps share in-flight checks, evict revoked peers, and stop when emp
   const f = await fixture(t, { authorizationIntervalMs: 35 });
   const host = await f.open('host');
   const alice = await f.open('alice');
-  const hostJoin = await join(host);
+  await join(host);
   const aliceJoin = await join(alice);
   const entered = deferred();
   const release = deferred();
@@ -247,6 +247,7 @@ test('idle sweeps share in-flight checks, evict revoked peers, and stop when emp
   };
   await entered.promise;
   const evicted = once(host, 'user left');
+  const disconnected = once(alice, 'disconnect');
   const pending = sendOffer(host, aliceJoin.peerID);
   await delay(80);
   assert.equal(aliceChecks, 1);
@@ -254,11 +255,28 @@ test('idle sweeps share in-flight checks, evict revoked peers, and stop when emp
   release.resolve();
   assert.deepEqual(await pending, fail('FORBIDDEN'));
   assert.deepEqual(await evicted, [aliceJoin.peerID]);
-  assert.deepEqual(await sendOffer(alice, hostJoin.peerID), fail('NOT_JOINED'));
+  assert.deepEqual(await disconnected, ['io server disconnect', undefined]);
+  assert.deepEqual(await sendOffer(host, aliceJoin.peerID), fail('INVALID_TARGET'));
   host.disconnect();
   alice.disconnect();
   await delay(80);
   const count = f.requests.length;
   await delay(100);
   assert.equal(f.requests.length, count);
+});
+
+test('definitive attendance eviction disconnects the affected socket and notifies remaining peers', { timeout: 5000 }, async (t) => {
+  const f = await fixture(t, { authorizationIntervalMs: 50 });
+  const host = await f.open('host');
+  const alice = await f.open('alice');
+  assert.equal((await join(host)).success, true);
+  const joined = await join(alice);
+  assert.equal(joined.success, true);
+
+  const disconnected = once(alice, 'disconnect');
+  const peerLeft = once(host, 'user left');
+  f.attendees.get(17).delete('alice');
+  assert.equal((await disconnected)[0], 'io server disconnect');
+  assert.deepEqual(await peerLeft, [joined.peerID]);
+  assert.equal(host.connected, true);
 });
