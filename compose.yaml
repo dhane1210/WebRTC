@@ -1,0 +1,40 @@
+services:
+  chat:
+    image: mindful-realtime:local
+    build: ./webrtc-group/server
+    command: ["node", "chat-server.js"]
+    environment:
+      SPRING_BASE_URL: http://backend:8080
+      CHAT_BIND_ADDRESS: 0.0.0.0
+      CHAT_PORT: "8001"
+      CHAT_ALLOWED_ORIGIN: ${MINDFUL_BROWSER_ORIGIN:-http://localhost:5173}
+    networks:
+      mindful-network:
+        aliases: [mindful-chat]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8001/healthz').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  signaling:
+    image: mindful-realtime:local
+    pull_policy: never
+    command: ["node", "server.js"]
+    environment:
+      SPRING_BASE_URL: http://backend:8080
+      SIGNALING_BIND_ADDRESS: 0.0.0.0
+      PORT: "8000"
+      SIGNALING_ALLOWED_ORIGIN: ${MINDFUL_BROWSER_ORIGIN:-http://localhost:5173}
+    networks:
+      mindful-network:
+        aliases: [mindful-signaling]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8000/healthz').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  mindful-network:
+    external: true

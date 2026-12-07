@@ -30,7 +30,13 @@ function createSignalingServer({
     throw new Error('Invalid SIGNALING_ALLOWED_ORIGIN');
   }
 
-  const server = http.createServer((_request, response) => response.writeHead(404).end());
+  const server = http.createServer((request, response) => {
+    if (request.method === 'GET' && request.url === '/healthz') {
+      response.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end('ok\n');
+      return;
+    }
+    response.writeHead(404).end();
+  });
   const io = new Server(server, {
     cors: { origin: allowedOrigin, methods: ['GET', 'POST'], credentials: true },
     allowRequest: (request, callback) => {
