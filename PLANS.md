@@ -7,12 +7,13 @@ Phase A restores the independent chat service. Its service tests use real Socket
 With Node.js 22.22.1 and Spring running on port 8080, run these commands from the repository root.
 
 ```sh
-node --version
+nvm use
+npm --prefix webrtc-group/server ci
 npm --prefix webrtc-group/server run start:chat
 npm --prefix webrtc-group/server test
 ```
 
-Set environment variables in the shell or in `webrtc-group/server/.env`. A shell value takes precedence.
+Copy `webrtc-group/server/.env.example` to `webrtc-group/server/.env` to override defaults. Shell values take precedence.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
@@ -101,3 +102,17 @@ Join success returns `{ success: true, roomID, peerID }`. A successful relay ret
 Use HTTPS for the frontend and HTTPS/WSS for signaling outside local development. Use a TLS-terminating reverse proxy that supports WebSocket upgrades, keep the Node listener private, and use HTTPS to Spring when credentials cross a network boundary.
 
 STUN helps browsers discover a possible direct path. Some NATs and firewalls require a TURN relay with credentials configured in the browser's ICE settings. The signaling process only relays SDP. Blocking signaling cannot forcibly end an established peer-to-peer media connection. The Mindful client closes the corresponding peer connection on `user left` and tears down local connections on departure, eviction, or signaling disconnect. Separate browsers verified real media exchange, restart recovery, and eviction with fake devices. TURN and cross-network connectivity were outside the local verification.
+
+# Task 8.11.1 — Repository cleanup
+
+The server and original demo client install independently from their checked-in lockfiles. From the repository root, use Node.js 22.22.1 and run the demo client build with:
+
+```sh
+nvm use
+npm --prefix webrtc-group/client ci
+npm --prefix webrtc-group/client run build
+```
+
+The legacy demo client is preserved for reference. Its optional browser-visible settings are listed in `webrtc-group/client/.env.example`. The restored Mindful frontend lives in its own repository.
+
+The server dependency tree and local `.env` are ignored in the working tree. The recovered versions remain in Git history.
