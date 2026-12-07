@@ -1,6 +1,6 @@
 # Task 8.10.1 Phase A — Socket.IO chat
 
-Phase A restores the independent chat service. Its service tests use real Socket.IO connections and a local HTTP fixture matching Spring's API. Phase B owns live Spring Boot and browser integration. Task 8.10.2 owns WebRTC signaling.
+Phase A restores the independent chat service. Its service tests use real Socket.IO connections and a local HTTP fixture matching Spring's API. Task 8.10.1 is complete. All six service tests and frontend integration against Spring Boot and MySQL passed.
 
 ## Run locally
 
@@ -48,3 +48,56 @@ Event acknowledgement callbacks are optional. Failures use `{ success: false, co
 A valid room switch clears the prior room while authorization is pending. Spring checks the caller on connect, verifies access on join, and rechecks the sender during persistence. The chat service checks each recipient with Spring before live delivery and evicts a recipient whose current membership receives a 401 or 403. Other verification failures suppress the delivery. Spring requests time out after five seconds. A write that times out may already have persisted, so the chat service leaves reconciliation to Spring history and does not retry the write.
 
 Read chat history directly from Spring using `GET /api/chat/room/{roomId}` and the caller's bearer token.
+
+# Task 8.10.2 Phase A — WebRTC signaling
+
+Run independently of chat from the repository root with Node.js 22.22.1.
+
+```sh
+npm --prefix webrtc-group/server start
+npm --prefix webrtc-group/server test
+```
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `8000` | Signaling listener port |
+| `SIGNALING_BIND_ADDRESS` | `127.0.0.1` | Signaling listener interface |
+| `SPRING_BASE_URL` | `http://localhost:8080` | Spring HTTP origin |
+| `SIGNALING_ALLOWED_ORIGIN` | `http://localhost:5173` | Exact browser origin |
+
+Spring validates the JWT through `GET /api/users/me`. The signaling room uses the canonical lowercase UUID in Spring's `MeetingDto.meetingId`. The service resolves that UUID to the numeric meeting ID for `GET /api/meetings/{id}/attendees`. Every participant, including a host, needs an active meeting, their own active attendee record, and current membership or creator access from `GET /api/communities/joined` or `GET /api/communities/mine`. The client participates through the existing Spring attendance workflow. The signaling service makes read-only Spring requests with five-second timeouts.
+
+The four-person mesh admits one socket per account per meeting and issues a fresh peer ID per subscription. The newcomer sends offers to the roster's peers. Each socket has one meeting subscription. A valid switch clears the previous subscription before authorizing the next one. The server rechecks both peers before relaying SDP and checks idle participants every 30 seconds after the previous check completes. A relay shares an authorization check already in flight for that subscription. The idle timer stops when the last participant leaves. Definitive denial evicts the participant and emits `user left`. Transient failures suppress signaling while access is unverified.
+
+## Signaling event contract
+
+| Direction and event | Payload |
+| --- | --- |
+| Client handshake | `auth: { token }` with the raw JWT |
+| Client → server, `join room` | `{ roomID }` |
+| Server → client, `all users` | `[{ id, username }]` with authorized peers' server-issued IDs and Spring display names |
+| Client → server, `sending signal` | `{ userToSignal, signal: { type: "offer", sdp } }` |
+| Server → client, `user joined` | `{ callerID, username, signal }` when an offer is relayed |
+| Client → server, `returning signal` | `{ callerID, signal: { type: "answer", sdp } }` |
+| Server → client, `receiving returned signal` | `{ id, signal }` with the answering peer's server-issued ID |
+| Server → client, `user left` | Departing server-issued peer ID as a string |
+
+Join success returns `{ success: true, roomID, peerID }`. A successful relay returns `{ success: true }`. Failed acknowledgements return `{ success: false, code }`. Handshake failures expose `UNAUTHORIZED` or `UPSTREAM_ERROR` in `connect_error.data.code`.
+
+| Code | Meaning |
+| --- | --- |
+| `INVALID_PAYLOAD` | Invalid room, target ID, or SDP shape, SDP above 64 KiB, or an offer already pending between the peers |
+| `NOT_JOINED` | The sending socket lacks a current subscription |
+| `JOIN_SUPERSEDED` | A later join or disconnect invalidated the pending join |
+| `FORBIDDEN` | Spring denied meeting or community access |
+| `ROOM_FULL` | Four participants are already subscribed |
+| `ALREADY_JOINED` | This account already has an active subscription in the meeting |
+| `INVALID_TARGET` | The target is the sender or lacks a current subscription in the same meeting |
+| `NO_PENDING_OFFER` | The target has no outstanding offer for the answering peer |
+| `UPSTREAM_ERROR` | Spring timed out, was unavailable, or returned an unexpected response |
+
+## Media and deployment
+
+Use HTTPS for the frontend and HTTPS/WSS for signaling outside local development. Use a TLS-terminating reverse proxy that supports WebSocket upgrades, keep the Node listener private, and use HTTPS to Spring when credentials cross a network boundary.
+
+STUN helps browsers discover a possible direct path. Some NATs and firewalls require a TURN relay with credentials configured in the browser's ICE settings. The signaling process only relays SDP. Blocking signaling cannot forcibly end an established peer-to-peer media connection. Phase B must destroy the corresponding peer connection on `user left` and tear down local connections on room switch or signaling disconnect. Browser media and TURN verification are deferred to Phase B.
