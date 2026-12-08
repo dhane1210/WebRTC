@@ -1,0 +1,53 @@
+version: '3'
+silent: true
+
+vars:
+  COMPOSE: >-
+    docker compose -f compose.yaml
+
+tasks:
+  default:
+    cmds: [task --list]
+
+  build:
+    desc: Build the Docker image
+    cmds:
+      - '{{.COMPOSE}} build chat'
+
+  up:
+    desc: Start the services and wait for readiness
+    cmds:
+      - docker network inspect mindful-network >/dev/null 2>&1 || docker network create mindful-network >/dev/null
+      - 'docker image inspect mindful-realtime:local >/dev/null 2>&1 || {{.COMPOSE}} build chat'
+      - '{{.COMPOSE}} up -d --no-build --wait --wait-timeout 90'
+
+  down:
+    desc: Stop the project and keep its data
+    cmds:
+      - '{{.COMPOSE}} down'
+
+  restart:
+    desc: Restart the services and wait for readiness
+    cmds:
+      - '{{.COMPOSE}} stop'
+      - {task: up}
+
+  logs:
+    desc: Show the latest container logs
+    cmds:
+      - '{{.COMPOSE}} logs --tail 100'
+
+  status:
+    desc: List the project containers
+    cmds:
+      - '{{.COMPOSE}} ps -a'
+
+  test:
+    desc: Run the local test suite
+    cmds:
+      - 'npm --prefix webrtc-group/server test'
+
+  config:
+    desc: Validate Compose configuration without displaying it
+    cmds:
+      - '{{.COMPOSE}} config --quiet'

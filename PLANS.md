@@ -116,3 +116,15 @@ npm --prefix webrtc-group/client run build
 The legacy demo client is preserved for reference. Its optional browser-visible settings are listed in `webrtc-group/client/.env.example`. The restored Mindful frontend lives in its own repository.
 
 The server dependency tree and local `.env` are ignored in the working tree. The recovered versions remain in Git history.
+
+# Task 8.11.3 — Local restoration closure
+
+A clean Node 22.22.1 install passed all 14 service tests. Both containers reached healthy status with no host ports. Two browser profiles exchanged a live message and joined and left a meeting through Nginx, with WebSocket upgrades and Spring attendance cleanup. Earlier verification covers actual audio/video, eviction and cleanup, and proxy recovery after an upstream IP change.
+
+## Dependency review
+
+The locked server tree reports eight production audit entries (one critical, five high, two moderate) and thirteen with development dependencies included. The critical [proxy-addr advisory](https://github.com/advisories/GHSA-jqcg-44mw-7w3h) comes through the unused Express dependency, along with `body-parser`, `path-to-regexp`, and `qs`. Both processes use Node's HTTP server. The [Engine.IO](https://github.com/advisories/GHSA-c8pq-854x-25q2), [Socket.IO parser](https://github.com/advisories/GHSA-2m8v-j782-fhvr), and [ws](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) package paths handle live polling or WebSocket traffic. Room and JWT authorization do not remove transport-level exposure. The adapter entry reflects its `ws` dependency. WebTransport is outside the configured polling and WebSocket workflow.
+
+In a disposable copy, updating only Socket.IO to 4.8.4 left all eight runtime findings. Removing the unused direct Express and CORS declarations reduced that to four, and Socket.IO retained its own CORS dependency. A targeted transitive refresh to Engine.IO 6.6.13, Socket.IO Adapter 2.5.9, Socket.IO Parser 4.2.7, and ws 8.23.1 cleared the runtime audit and passed all 14 tests. Five development audit entries remained, including critical entries for `shell-quote` and its dependent `concurrently`. The runtime image omits those development packages.
+
+The candidate changes require separate approval and Docker/browser regression verification before adoption. Repository manifests and lockfiles were preserved. The local loopback stack is verified, and the shipped dependency findings remain a public-release concern.
