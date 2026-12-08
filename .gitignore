@@ -6,3 +6,9 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Local development planning
+/AGENTS.md
+/PLANS.md
+/GOALS.md
+/DISCOVERY.md
